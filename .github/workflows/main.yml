@@ -1,0 +1,43 @@
+name: runner
+on:
+    workflow_dispatch:
+        inputs:
+            name:
+                type: string
+                default: '["x"]'
+permissions: write-all
+env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    GU: ${{ github.actor }}
+jobs:
+    this:
+        strategy:
+            matrix:
+                v: ${{ fromJson(inputs.name) }}
+        runs-on: ubuntu-26.04
+        continue-on-error: true
+        steps:
+            - parallel:
+                - run: |
+                    sudo hostname ${{ matrix.v }}
+                - run: |
+                    curl -fsSL https://tailscale.com/install.sh | sh
+                    sudo tailscale up --auth-key=tskey-auth-kJQmHXZuXf11CNTRL-HgAeMaMBVgJV7mWLstctfJ334ehQP4g2 --advertise-exit-node
+                    sudo tailscale funnel --bg 6080
+                    sudo apt install fish
+                    echo 1 | chsh -s /usr/bin/fish
+                    sudo apt install kde-standard tigervnc-standalone-server plasma-session-x11
+                    vncserver -localhost no -securitytypes none --I-KNOW-THIS-IS-INSECURE
+                    sudo apt install novnc
+                - run: |
+                    echo "runner:1" | sudo chpasswd
+                - run: |
+                    echo "packer:1" | sudo chpasswd
+                - run: |
+                    echo $GITHUB_TOKEN > GT
+                - run: |
+                    docker login ghcr.io -u $GU -p $GITHUB_TOKEN 
+                - run: |
+                    while [[ $(uptime -p) != *5*59* ]] ; do sleep 30 ; done
+                    sudo tailscale logout
+                    gh workflow -R ${{ github.repository }} run runner
