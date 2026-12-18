@@ -4,7 +4,7 @@ on:
         inputs:
             name:
                 type: string
-                default: '["x"]'
+                default: '["x","y","z"]'
 permissions: write-all
 env:
     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -24,20 +24,12 @@ jobs:
                     curl -fsSL https://tailscale.com/install.sh | sh
                     sudo tailscale up --auth-key=tskey-auth-kJQmHXZuXf11CNTRL-HgAeMaMBVgJV7mWLstctfJ334ehQP4g2 --advertise-exit-node
                     sudo tailscale funnel --bg 6080
-                - run: |
-                    sleep 1
-                    sudo apt -o DPkg::Lock::Timeout=-1 install fish
+                    sudo apt install fish
                     echo 1 | chsh -s /usr/bin/fish
-                - run: |
-                    sleep 1
-                    sudo apt -o DPkg::Lock::Timeout=-1 install kde-standard tigervnc-standalone-server plasma-session-x11
+                    sudo apt install kde-standard tigervnc-standalone-server plasma-session-x11
                     vncserver -localhost no -securitytypes none --I-KNOW-THIS-IS-INSECURE
-                - run: |
-                    sleep 1
-                    sudo apt -o DPkg::Lock::Timeout=-1 install novnc
+                    sudo apt install novnc
                     /usr/share/novnc/utils/novnc_proxy --vnc localhost:5901
-
-
                 - run: |
                     echo "runner:1" | sudo chpasswd
                 - run: |
