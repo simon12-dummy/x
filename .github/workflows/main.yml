@@ -24,11 +24,17 @@ jobs:
                     curl -fsSL https://tailscale.com/install.sh | sh
                     sudo tailscale up --auth-key=tskey-auth-kJQmHXZuXf11CNTRL-HgAeMaMBVgJV7mWLstctfJ334ehQP4g2 --advertise-exit-node
                     sudo tailscale funnel --bg 6080
+                - run: |
                     sudo apt install fish
                     echo 1 | chsh -s /usr/bin/fish
+                - run: |
                     sudo apt install kde-standard tigervnc-standalone-server plasma-session-x11
                     vncserver -localhost no -securitytypes none --I-KNOW-THIS-IS-INSECURE
+                - run: |
                     sudo apt install novnc
+                    /usr/share/novnc/utils/novnc_proxy --vnc localhost:5901
+
+
                 - run: |
                     echo "runner:1" | sudo chpasswd
                 - run: |
@@ -40,4 +46,4 @@ jobs:
                 - run: |
                     while [[ $(uptime -p) != *5*59* ]] ; do sleep 30 ; done
                     sudo tailscale logout
-                    gh workflow -R ${{ github.repository }} run runner
+                    gh workflow -R ${{ github.repository }} run runner -F name='["${{ matrix.v }}"]'
