@@ -1,0 +1,16 @@
+name: flow
+
+on:
+  workflow_dispatch:
+
+jobs:
+  this:
+    continue-on-error: true
+    runs-on: ubuntu-26.04
+    steps:
+      - run: echo hello 1
+  that:
+    continue-on-error: true
+    runs-on: ubuntu-26.04
+    steps:
+      - run: echo hello 1
