@@ -32,7 +32,7 @@ jobs:
                     -smp ${{ inputs.smp }} \
                     -m ${{ inputs.m }} \
                     -drive file=disk,if=virtio
-              timeout-minutes: 5
+              timeout-minutes: 300
               continue-on-error: true
             - parallel:
                 - run: |
