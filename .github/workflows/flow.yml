@@ -19,7 +19,7 @@ jobs:
                     for i in $(ls disk.*) ; do cat $i >> disk ; rm $i ; done
             - run: |
                 sudo qemu-system-x86_64 -display none -enable-kvm -cpu host -smp 1 -m 1g -drive file=disk
-              timeout-minutes: 5
+              timeout-minutes: 300
               continue-on-error: true
             - parallel:
                 - run: |
