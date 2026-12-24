@@ -1,6 +1,13 @@
 name: flow
 on:
-    workflow_dispatch: 
+    workflow_dispatch:
+        inputs:
+            smp:
+                type: string
+                default: "4"
+            m:
+                type: string
+                default: "8g"
 permissions: write-all
 
 env:
@@ -18,8 +25,14 @@ jobs:
                     gh release -R simon12-dummy/x download qemu
                     for i in $(ls disk.*) ; do cat $i >> disk ; rm $i ; done
             - run: |
-                sudo qemu-system-x86_64 -display none -enable-kvm -cpu host -smp 1 -m 1g -drive file=disk
-              timeout-minutes: 300
+                sudo qemu-system-x86_64 \
+                    -display none \
+                    -enable-kvm \
+                    -cpu host \
+                    -smp ${{ inputs.smp }} \
+                    -m ${{ inputs.m }} \
+                    -drive file=disk,if=virtio
+              timeout-minutes: 5
               continue-on-error: true
             - parallel:
                 - run: |
