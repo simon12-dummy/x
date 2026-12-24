@@ -4,10 +4,10 @@ on:
         inputs:
             smp:
                 type: string
-                default: "4"
+                default: "cores=4,threads=4"
             m:
                 type: string
-                default: "8g"
+                default: "16g"
 permissions: write-all
 
 env:
