@@ -1,16 +1,30 @@
 name: flow
-
 on:
-  workflow_dispatch:
+    workflow_dispatch: 
+permissions: write-all
+
+env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
-  this:
-    continue-on-error: true
-    runs-on: ubuntu-26.04
-    steps:
-      - run: echo hello 1
-  that:
-    continue-on-error: true
-    runs-on: ubuntu-26.04
-    steps:
-      - run: echo hello 1
+    this:
+        runs-on: ubuntu-26.04
+        steps:
+            - parallel:
+                - run: |
+                    sudo apt install qemu-system-x86
+                - run: |
+                    gh release -R simon12-dummy/x download qemu
+                    for i in $(ls disk.*) ; do cat $i >> disk ; rm $i ; done
+            - run: |
+                sudo qemu-system-x86_64 -enable-kvm -cpu host -smp 1 -m 1g -drive file=disk
+            - parallel:
+                - run: |
+                    split -b 2GB -d disk disk.
+                - run: |
+                    gh release -R simon12-dummy/x delete qemu -y
+                    gh release -R simon12-dummy/x create qemu --generate-notes 
+            - run: |
+                gh release -R simon12-dummy/x upload qemu disk.*
+                gh workflow -R simon12-dummy/x run flow
+                
