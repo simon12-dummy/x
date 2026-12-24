@@ -12,7 +12,7 @@ jobs:
         steps:
             - parallel:
                 - run: |
-                    sudo apt install qemu-system --fix-missing
+                    sudo apt install qemu-system-x86 --fix-missing
                 - run: |
                     gh release -R simon12-dummy/x download qemu
                     for i in $(ls disk.*) ; do cat $i >> disk ; rm $i ; done
