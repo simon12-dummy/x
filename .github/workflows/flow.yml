@@ -7,7 +7,7 @@ on:
                 default: "cores=4,threads=4"
             m:
                 type: string
-                default: "16g"
+                default: "32g"
 permissions: write-all
 
 env:
